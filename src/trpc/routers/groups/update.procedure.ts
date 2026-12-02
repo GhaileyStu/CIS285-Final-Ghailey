@@ -1,5 +1,5 @@
 import { updateGroup } from '@/lib/api'
-import { groupFormSchema } from '@/lib/schemas'
+import { groupFormSchema, monthlyBudgetInputSchema } from '@/lib/schemas'
 import { baseProcedure } from '@/trpc/init'
 import { z } from 'zod'
 
@@ -9,8 +9,13 @@ export const updateGroupProcedure = baseProcedure
       groupId: z.string().min(1),
       groupFormValues: groupFormSchema,
       participantId: z.string().optional(),
+      monthlyBudget: monthlyBudgetInputSchema,
     }),
   )
-  .mutation(async ({ input: { groupId, groupFormValues, participantId } }) => {
-    await updateGroup(groupId, groupFormValues, participantId)
-  })
+  .mutation(
+    async ({
+      input: { groupId, groupFormValues, participantId, monthlyBudget },
+    }) => {
+      await updateGroup(groupId, groupFormValues, participantId, monthlyBudget)
+    },
+  )

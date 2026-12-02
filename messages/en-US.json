@@ -132,6 +132,19 @@
       "editDescription": "All amounts and balances will be in this currency. Changing this will NOT convert expenses already entered, except when the currency has different \"minor units\" than the current one (e.g. changing from US Dollar to Japanese Yen)",
       "customOption": "Custom"
     },
+    "MonthlyBudget": {
+      "label": "Monthly budget ({currency})",
+      "help": "Optional. Enter a positive amount with up to {digits} decimal places. The budget does not limit expense creation.",
+      "clear": "Clear budget",
+      "pendingClear": "The budget will be cleared when you save.",
+      "currencyChange": "Clear the budget or enter a new amount in the selected currency.",
+      "invalid": "Enter a positive amount with up to {digits} decimal places and no grouping separators. Check that the amount is within the allowed limit.",
+      "conflict": "Group settings changed while you were saving. Refresh to review the latest settings, then try again.",
+      "rejected": "The group settings were rejected. Check the budget amount and currency, then try again.",
+      "saveError": "Could not save group settings. Your changes are still here. Try again.",
+      "loadError": "Could not load group settings. Refresh and try again.",
+      "saved": "Group settings saved."
+    },
     "Participants": {
       "title": "Participants",
       "description": "Enter the name for each participant.",
@@ -368,6 +381,21 @@
       "custom": "Custom range",
       "from": "From",
       "to": "To"
+    },
+    "MonthlyBudget": {
+      "title": "Monthly budget",
+      "spent": "Spent: {amount}",
+      "budget": "Budget: {amount}",
+      "unset": "No monthly budget set.",
+      "under": "Under budget",
+      "at": "At budget",
+      "over": "Over budget by {amount}",
+      "edit": "Edit budget",
+      "loading": "Loading monthly budget",
+      "refreshing": "Refreshing monthly budget",
+      "missing": "This group could not be found.",
+      "error": "Could not load the monthly budget.",
+      "retry": "Retry"
     },
     "Totals": {
       "title": "Totals",

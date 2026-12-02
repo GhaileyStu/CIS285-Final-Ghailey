@@ -58,3 +58,15 @@ Monthly budget (USD) [ 200.00 ]        $240.00 spent / $200.00 budget
 **Interaction and refresh.** Reuse localized shadcn/ui inputs, field messages, cards and skeletons. Disable duplicate saves while pending, retain input and show actionable messages on errors, and confirm a successful save. Show an unset card with current spending and an Edit budget link. A query failure shows an error and retry, and a missing group or initial load never appears as zero spending. Once loaded, show zero for an empty month and use strict `>` for warnings. Existing group and expense invalidations refresh Stats. Recheck at UTC rollover while mounted and on visibility/focus if a suspended tab crosses the boundary.
 
 **Verification and demo.** Test the actual update procedure with mocked writes, UTC month boundaries with the spending fixtures, and UI status and failure states with Jest. Later, an idempotent `seed:demo` will create `final-demo`, three participants, $240 of current-month expenses and a $200 budget. The demo can increase the budget above $240 to show the under-budget state. See the [proposed sequence diagram](../../design/final/sequence.puml).
+
+## 5. Test results
+
+| Requirement ID | Verification method | Result |
+| --- | --- | --- |
+| 1 — Configure, update and clear | Jest verified draft omission and explicit clearing. Isolated PostgreSQL verified persistence through separate reads. The user confirmed configure, update, clear and refresh in the browser. | Pass |
+| 2 — Reject invalid input | Jest exercised server rejection before writes. Isolated PostgreSQL verified excess precision did not change budget or activity. The user confirmed negative, zero, excess precision and blank rejection in the browser. | Pass |
+| 3 — Show current-month spending | Jest verified UTC boundaries, zero spending and range independence. Isolated PostgreSQL confirmed range-independent updated spending. The user confirmed month totals and date range independence in the browser. | Pass |
+| 4 — Show budget status | Jest verified under, equal and strict excess. The user confirmed all three statuses and added an expense while over budget. Isolated PostgreSQL independently verified expense creation while over budget. | Pass |
+| Nonfunctional requirement | Overview loader-count test and client request-path review verified reuse of the existing query. Jest verified textual warnings and passed 640 executions. TypeScript passed. | Pass |
+
+See the [Phase 3C verification report](PHASE3C_VERIFICATION_REPORT.md) for named tests, evidence boundaries and the earlier runtime incident.

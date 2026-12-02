@@ -3,6 +3,7 @@ import {
   getGroup,
   getGroupExpenses,
 } from '@/lib/api'
+import { getCurrentMonthBudgetSpending } from '@/lib/monthly-budget'
 import { getMonthlyCategorySpending } from '@/lib/monthly-spending'
 import {
   filterExpensesByDateRange,
@@ -15,6 +16,7 @@ import {
   getTotalActiveUserShare,
   getTotalGroupSpending,
 } from '@/lib/totals'
+import { getCurrencyFromGroup } from '@/lib/utils'
 import { baseProcedure } from '@/trpc/init'
 import { z } from 'zod'
 
@@ -47,8 +49,16 @@ export const getStatsOverviewProcedure = baseProcedure
 
     const expenses = filterExpensesByDateRange(allExpenses, from, to)
     const participants = group?.participants ?? []
+    const now = new Date()
 
     return {
+      monthlyBudget: group
+        ? {
+            ...getCurrentMonthBudgetSpending(allExpenses, now),
+            budgetMinor: group.monthlyBudgetMinor,
+            currency: getCurrencyFromGroup(group),
+          }
+        : null,
       totalGroupSpendings: getTotalGroupSpending(expenses),
       totalParticipantSpendings:
         participantId !== undefined

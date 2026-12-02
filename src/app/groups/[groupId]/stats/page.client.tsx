@@ -25,7 +25,8 @@ import { useActiveUser } from '@/lib/hooks'
 import { getCurrencyFromGroup } from '@/lib/utils'
 import { trpc } from '@/trpc/client'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
+import { MonthlyBudgetCard } from './monthly-budget-card'
 
 export function TotalsPageClient() {
   const t = useTranslations('Stats')
@@ -38,17 +39,27 @@ export function TotalsPageClient() {
   const [customRange, setCustomRange] = useState<StatsRange>({})
   const range = resolveStatsRange(period, customRange)
 
-  const { data } = trpc.groups.stats.overview.useQuery({
+  const { data, isError, refetch } = trpc.groups.stats.overview.useQuery({
     groupId,
     participantId,
     from: range.from,
     to: range.to,
   })
 
+  const refreshBudget = useCallback(() => {
+    void refetch({ cancelRefetch: false })
+  }, [refetch])
+
   const currency = group ? getCurrencyFromGroup(group) : undefined
 
   return (
     <>
+      <MonthlyBudgetCard
+        groupId={groupId}
+        snapshot={data?.monthlyBudget}
+        error={isError}
+        refresh={refreshBudget}
+      />
       <StatsRangeSelector
         period={period}
         customRange={customRange}
