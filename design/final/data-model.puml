@@ -1,0 +1,149 @@
+@startuml
+title Spliit existing Prisma data model
+hide methods
+skinparam classAttributeIconSize 0
+
+class Group {
+  {field} id : String [@id]
+  {field} name : String
+  {field} information : String? [@db.Text]
+  {field} currency : String [@default("$")]
+  {field} currencyCode : String?
+  {field} participants : Participant[]
+  {field} expenses : Expense[]
+  {field} activities : Activity[]
+  {field} createdAt : DateTime [@default(now())]
+  {field} deleteAt : DateTime?
+}
+
+class Participant {
+  {field} id : String [@id]
+  {field} name : String
+  {field} group : Group
+  {field} groupId : String [FK]
+  {field} expensesPaidBy : Expense[]
+  {field} expensesPaidFor : ExpensePaidFor[]
+}
+
+class Category {
+  {field} id : Int [@id @default(autoincrement())]
+  {field} grouping : String
+  {field} name : String
+  {field} Expense : Expense[]
+}
+
+class Expense {
+  {field} id : String [@id]
+  {field} group : Group
+  {field} expenseDate : DateTime [@default(dbgenerated("CURRENT_DATE")) @db.Date]
+  {field} title : String
+  {field} category : Category?
+  {field} categoryId : Int [FK @default(0)]
+  {field} amount : Int
+  {field} originalAmount : Int?
+  {field} originalCurrency : String?
+  {field} conversionRate : Decimal?
+  {field} paidBy : Participant
+  {field} paidById : String [FK]
+  {field} paidFor : ExpensePaidFor[]
+  {field} groupId : String [FK]
+  {field} isReimbursement : Boolean [@default(false)]
+  {field} splitMode : SplitMode [@default(EVENLY)]
+  {field} createdAt : DateTime [@default(now())]
+  {field} documents : ExpenseDocument[]
+  {field} notes : String?
+  {field} recurrenceRule : RecurrenceRule? [@default(NONE)]
+  {field} recurringExpenseLink : RecurringExpenseLink?
+  {field} recurringExpenseLinkId : String?
+}
+
+class ExpenseDocument {
+  {field} id : String [@id]
+  {field} url : String
+  {field} width : Int
+  {field} height : Int
+  {field} Expense : Expense?
+  {field} expenseId : String? [FK]
+}
+
+enum SplitMode {
+  EVENLY
+  BY_SHARES
+  BY_PERCENTAGE
+  BY_AMOUNT
+}
+
+class RecurringExpenseLink {
+  {field} id : String [@id]
+  {field} groupId : String
+  {field} currentFrameExpense : Expense
+  {field} currentFrameExpenseId : String [FK @unique]
+  {field} nextExpenseCreatedAt : DateTime?
+  {field} nextExpenseDate : DateTime
+  {field} anchorDay : Int?
+  {field} @@index([groupId])
+  {field} @@index([groupId, nextExpenseCreatedAt, nextExpenseDate(sort: Desc)])
+}
+
+enum RecurrenceRule {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+class ExpensePaidFor {
+  {field} expense : Expense
+  {field} participant : Participant
+  {field} expenseId : String [FK]
+  {field} participantId : String [FK]
+  {field} shares : Int [@default(1)]
+  {field} @@id([expenseId, participantId])
+}
+
+class Activity {
+  {field} id : String [@id]
+  {field} group : Group
+  {field} groupId : String [FK]
+  {field} time : DateTime [@default(now())]
+  {field} activityType : ActivityType
+  {field} participantId : String?
+  {field} expenseId : String?
+  {field} data : String?
+}
+
+enum ActivityType {
+  UPDATE_GROUP
+  CREATE_EXPENSE
+  UPDATE_EXPENSE
+  DELETE_EXPENSE
+  SCHEDULE_GROUP_DELETION
+  RESTORE_GROUP
+}
+
+Group "1" -- "0..*" Participant : members (cascade)
+Group "1" -- "0..*" Expense : expenses (cascade)
+Group "1" -- "0..*" Activity : events (cascade)
+Participant "1" -- "0..*" Expense : payer (cascade)
+Category "0..1" -- "0..*" Expense : category (Prisma relation)
+Expense "1" -- "0..*" ExpensePaidFor : split entries (cascade)
+Participant "1" -- "0..*" ExpensePaidFor : beneficiary (cascade)
+Expense "0..1" -- "0..*" ExpenseDocument : attachments
+Expense "1" -- "0..1" RecurringExpenseLink : current frame (cascade)
+
+note bottom of Category
+  Expense.category is optional in Prisma.
+  Migration SQL makes categoryId a required FK
+  with ON DELETE RESTRICT.
+end note
+note bottom of RecurringExpenseLink
+  currentFrameExpenseId owns the relation.
+  groupId and Expense.recurringExpenseLinkId
+  are scalar fields without Prisma relations.
+end note
+note bottom of Activity
+  participantId and expenseId are scalar fields
+  without Prisma relations.
+end note
+@enduml

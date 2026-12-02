@@ -1,0 +1,35 @@
+@startuml
+title Spliit existing application architecture
+top to bottom direction
+skinparam componentStyle rectangle
+
+actor User
+rectangle "Next.js application" {
+  package "Web browser (client execution)" {
+    component "React UI\nsrc/components/ and colocated\nsrc/app/ client components" as UI
+    component "tRPC React client and query cache\nsrc/trpc/client.tsx" as Client
+  }
+  package "Next.js server" {
+    component "App Router pages and layouts\nsrc/app/" as Pages
+    component "tRPC API route handler\nsrc/app/api/trpc/[trpc]/route.ts" as Handler
+    component "tRPC routers and procedures\nsrc/trpc/routers/" as Routers
+    component "Business logic and data access\nsrc/lib/api.ts and helpers" as Logic
+    component "Prisma client and PrismaPg adapter\nsrc/lib/prisma.ts" as Prisma
+  }
+  component "Shared Zod validation\nsrc/lib/schemas.ts" as Validation
+}
+database "PostgreSQL" as DB
+
+User --> UI : opens pages and submits forms
+UI --> Pages : requests App Router pages
+Pages --> UI : renders route UI and passes props
+Pages --> Logic : reads group metadata via cached helper
+UI --> Validation : validates expense form
+UI --> Client : invokes queries and mutations
+Client --> Handler : HTTP batches to /api/trpc
+Handler --> Routers : dispatches via fetchRequestHandler
+Routers --> Validation : parses procedure inputs
+Routers --> Logic : invokes domain functions
+Logic --> Prisma : issues reads and writes
+Prisma --> DB : executes SQL through pg
+@enduml

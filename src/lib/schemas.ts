@@ -37,6 +37,8 @@ export const groupFormSchema = z
 
 export type GroupFormValues = z.infer<typeof groupFormSchema>
 
+export const monthlyBudgetInputSchema = z.string().nullable().optional()
+
 const inputCoercedToNumber = z.union([
   z.number(),
   z.string().transform((value, ctx) => {

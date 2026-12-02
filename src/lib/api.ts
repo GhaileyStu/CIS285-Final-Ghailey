@@ -1,13 +1,17 @@
 import {
   ActivityType,
   Expense,
+  Prisma,
   RecurrenceRule,
   RecurringExpenseLink,
 } from '@/generated/prisma/client'
+import { parseMonthlyBudget } from '@/lib/monthly-budget'
 import { prisma } from '@/lib/prisma'
 import { randomId } from '@/lib/random'
 import { nextRecurringDate, usesAnchorDay } from '@/lib/recurrence'
 import { ExpenseFormValues, GroupFormValues } from '@/lib/schemas'
+import { getCurrencyFromGroup } from '@/lib/utils'
+import { TRPCError } from '@trpc/server'
 
 // Re-exported for backwards compatibility with existing server-side importers.
 export { randomId }
@@ -358,42 +362,103 @@ export async function updateGroup(
   groupId: string,
   groupFormValues: GroupFormValues,
   participantId?: string,
+  monthlyBudget?: string | null,
 ) {
   const existingGroup = await getGroup(groupId)
   if (!existingGroup) throw new Error('Invalid group ID')
 
+  const currentCurrency = getCurrencyFromGroup(existingGroup)
+  const targetCurrency = getCurrencyFromGroup({
+    currency: groupFormValues.currency,
+    currencyCode:
+      groupFormValues.currencyCode === undefined
+        ? existingGroup.currencyCode
+        : groupFormValues.currencyCode,
+  })
+  const currencyChanged =
+    currentCurrency.code !== targetCurrency.code ||
+    (!targetCurrency.code &&
+      existingGroup.currency !== groupFormValues.currency)
+  if (
+    currencyChanged &&
+    existingGroup.monthlyBudgetMinor !== null &&
+    monthlyBudget === undefined
+  ) {
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message:
+        'Clear the monthly budget or enter a new amount in the new currency.',
+    })
+  }
+
+  let monthlyBudgetMinor: number | null | undefined
+  try {
+    monthlyBudgetMinor = parseMonthlyBudget(monthlyBudget, targetCurrency)
+  } catch (cause) {
+    if (!(cause instanceof RangeError)) throw cause
+    throw new TRPCError({ code: 'BAD_REQUEST', message: cause.message, cause })
+  }
+
   await logActivity(groupId, ActivityType.UPDATE_GROUP, { participantId })
 
-  return prisma.group.update({
-    where: { id: groupId },
-    data: {
-      name: groupFormValues.name,
-      information: groupFormValues.information,
-      currency: groupFormValues.currency,
-      currencyCode: groupFormValues.currencyCode,
-      participants: {
-        deleteMany: existingGroup.participants.filter(
-          (p) => !groupFormValues.participants.some((p2) => p2.id === p.id),
-        ),
-        updateMany: groupFormValues.participants
-          .filter((participant) => participant.id !== undefined)
-          .map((participant) => ({
-            where: { id: participant.id },
-            data: {
-              name: participant.name,
+  try {
+    // A nested update can issue multiple SQL statements. Serializable isolation
+    // protects the snapshot check across the whole update and participant writes.
+    return await prisma.$transaction(
+      (transaction) =>
+        transaction.group.update({
+          where: {
+            id: groupId,
+            currency: existingGroup.currency,
+            currencyCode: existingGroup.currencyCode,
+            monthlyBudgetMinor: existingGroup.monthlyBudgetMinor,
+          },
+          data: {
+            name: groupFormValues.name,
+            information: groupFormValues.information,
+            currency: groupFormValues.currency,
+            currencyCode: groupFormValues.currencyCode,
+            ...(monthlyBudgetMinor !== undefined ? { monthlyBudgetMinor } : {}),
+            participants: {
+              deleteMany: existingGroup.participants.filter(
+                (p) =>
+                  !groupFormValues.participants.some((p2) => p2.id === p.id),
+              ),
+              updateMany: groupFormValues.participants
+                .filter((participant) => participant.id !== undefined)
+                .map((participant) => ({
+                  where: { id: participant.id },
+                  data: {
+                    name: participant.name,
+                  },
+                })),
+              createMany: {
+                data: groupFormValues.participants
+                  .filter((participant) => participant.id === undefined)
+                  .map((participant) => ({
+                    id: randomId(),
+                    name: participant.name,
+                  })),
+              },
             },
-          })),
-        createMany: {
-          data: groupFormValues.participants
-            .filter((participant) => participant.id === undefined)
-            .map((participant) => ({
-              id: randomId(),
-              name: participant.name,
-            })),
-        },
-      },
-    },
-  })
+          },
+        }),
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    )
+  } catch (cause) {
+    if (
+      cause instanceof Prisma.PrismaClientKnownRequestError &&
+      (cause.code === 'P2025' || cause.code === 'P2034')
+    ) {
+      throw new TRPCError({
+        code: 'CONFLICT',
+        message:
+          'Group settings changed while you were saving. Refresh and try again.',
+        cause,
+      })
+    }
+    throw cause
+  }
 }
 
 export async function getGroup(groupId: string) {

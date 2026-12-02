@@ -1,0 +1,69 @@
+@startuml
+title Proposed F3 — Monthly Group Budget
+actor User
+participant "React UI\nStats and Group Settings" as UI
+participant "tRPC client / query cache" as Client
+participant "tRPC server procedures" as Server
+participant "Validation / business logic" as Logic
+participant "Prisma / PrismaPg" as Prisma
+database PostgreSQL as DB
+
+User -> UI : Open Stats
+UI -> Client : Request groups.stats.overview
+Client -> Server : Query overview with existing range inputs
+Server -> Logic : Load group and existing Stats expense data
+Logic -> Prisma : Load group and expenses, materialize due recurrence
+Prisma -> DB : Run existing Stats data operations
+DB --> Prisma : Group with budget and stored expenses
+Prisma --> Logic : Group and expense results
+Logic --> Server : UTC month, budget, currency and positive spending
+Server --> Client : Existing overview plus monthlyBudget
+Client --> UI : Overview result
+UI --> User : Show unset, under, at or over budget
+
+opt Configure, update or clear budget
+  User -> UI : Open Settings and edit or clear the budget
+  UI -> Client : Submit groups.update with decimal string or null
+  Client -> Server : Send update mutation
+  Server -> Logic : Validate payload, target currency and amount
+  Logic -> Prisma : Read group for existing update
+  Prisma -> DB : Select current group settings
+  DB --> Prisma : Current group
+  Prisma --> Logic : Currency and stored budget
+  alt Invalid input or missing currency-change choice
+    Logic --> Server : Validation error before any writes
+    Server --> Client : Return error
+    Client --> UI : Preserve input and display error
+  else Valid input
+    Logic -> Prisma : Record existing group-update activity
+    Prisma -> DB : Insert activity
+    Logic -> Prisma : Update group against currency and budget snapshot
+    Prisma -> DB : Persist budget with group settings
+    alt Snapshot conflict or save failure
+      Prisma --> Logic : Update failed
+      Logic --> Server : Return save or retry error
+      Server --> Client : Mutation failed
+      Client --> UI : Keep draft and show error
+    else Saved
+      DB --> Prisma : Updated group
+      Prisma --> Logic : Update complete
+      Logic --> Server : Update complete
+      Server --> Client : Existing success response
+      Client --> UI : Save confirmed
+      UI -> Client : Invalidate groups queries
+    end
+  end
+  opt Budget saved and Stats active or revisited
+    Client -> Server : Refetch overview when active or revisited
+    Server -> Logic : Reuse current-month overview calculation
+    Logic -> Prisma : Read group and existing Stats data
+    Prisma -> DB : Run existing Stats data operations
+    DB --> Prisma : Updated budget and expenses
+    Prisma --> Logic : Group and expense results
+    Logic --> Server : Recomputed monthlyBudget
+    Server --> Client : Updated overview
+    Client --> UI : Refreshed result
+    UI --> User : Display updated spending and budget status
+  end
+end
+@enduml
