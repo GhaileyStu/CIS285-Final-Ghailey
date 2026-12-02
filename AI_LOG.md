@@ -2337,3 +2337,311 @@ Stop after Phase 3D and wait for review and approval.
 - Both disposable databases were removed. Development counts and the migration ledger were unchanged, and development had no final-demo group.
 - Added two date and totals cases. Focused Jest passed four executions. Full Jest passed 54 suites and 644 executions. TypeScript, formatting, migration status, Prisma validation and Git checks passed. Lint retained the same 21 warnings.
 - Saved the [Phase 3D report and exact demo steps](docs/final/PHASE3D_DEMO_SEED_REPORT.md). No commit, push, merge or development database reset occurred. Phase 4A awaits approval.
+
+## Phase 4A final publication review — 2026-12-02
+
+### Complete prompt
+
+```text
+# CIS 285 Final Project — Phase 4A Final Publication Review
+
+## Authorization
+
+All planned implementation and feature verification phases have been reviewed and approved.
+
+Selected feature: F3 — Monthly Group Budget.
+
+Repository: CIS285-Final-Ghailey
+
+Expected branch: feature/ghailey-final
+
+Environment: GitHub Codespaces
+
+The user has already committed and pushed the completed Phase 3 implementation.
+
+Perform a final publication, assignment compliance, security and regression review before creating the pull request.
+
+Do not implement additional features.
+
+Do not stage, commit, push, merge or create a pull request. The user will personally perform these operations after reviewing your report.
+
+## Latest user-confirmed Git state
+
+The user executed Git preflight commands and obtained:
+
+- Current branch: feature/ghailey-final.
+- Local HEAD: ea9a81c56a42c8cfdcc3eb5ee4a758c4d25c46f2.
+- Remote feature branch: ea9a81c56a42c8cfdcc3eb5ee4a758c4d25c46f2.
+- Remote main: 5e3ba1a063bd2e53917b2f8e1d840f033d95b044.
+- Working tree: clean.
+- Local and remote divergence: 0 ahead, 0 behind.
+
+Commit history:
+
+- ea9a81c — Phase 3 - Feature Implementation and Testing
+- 0d8115f — Phase 1 & 2 AI Log
+- 9cf3da2 — Phase 2 - Existing Architecture and New Feature Design
+- 42e360f — Phase 1 - Environment setup Complete and approved
+- 5e3ba1a — Initial commit
+
+The earlier unpublished-history issue has been resolved.
+
+Verify the current state independently.
+
+Do not assume that the previous uncommitted implementation inventory remains uncommitted.
+
+## Authoritative documents
+
+Read completely:
+
+- docs/final/feature-plan.md
+- docs/final/PHASE1_ENVIRONMENT_REVIEW.md
+- docs/final/PHASE2A_ARCHITECTURE_REVIEW.md
+- docs/final/PHASE2B_FEATURE_PLAN_REVIEW.md
+- docs/final/PHASE3A_IMPLEMENTATION_REPORT.md
+- docs/final/PHASE3B_IMPLEMENTATION_REPORT.md
+- docs/final/PHASE3C_VERIFICATION_REPORT.md
+- docs/final/PHASE3D_DEMO_SEED_REPORT.md
+- design/final/architecture.puml
+- design/final/data-model.puml
+- design/final/sequence.puml
+- AI_LOG.md
+
+## Approved baseline
+
+- 54 passing Jest suites.
+- 644 passing automated test executions.
+- All 510 original test executions preserved.
+- 67 new automated test cases across two timezone configurations.
+- 16 successful user-confirmed manual feature tests.
+- Eight successful user-confirmed demo verification scenarios.
+- 29 applied Prisma migrations.
+- Successful isolated PostgreSQL integration verification.
+- Successful seed concurrency, idempotency and transaction rollback verification.
+- Passing TypeScript, lint, formatting and Prisma checks.
+- 21 pre-existing lint warnings.
+- No known reproducible feature defect.
+
+## User-confirmed demo verification
+
+The user confirmed:
+
+1. npm run seed:demo completed successfully.
+2. /groups/final-demo opened successfully.
+3. Three participants and four expenses were present.
+4. Initial Stats displayed USD 240.00 spent, USD 200.00 budget and Over budget by USD 40.00.
+5. Updating the budget to USD 300.00 displayed Under budget.
+6. Updating the budget to USD 240.00 displayed At budget.
+7. Repeating the seed preserved the edited USD 240.00 budget without duplicating expenses.
+8. Restoring the USD 200.00 budget displayed Over budget by USD 40.00.
+
+Record these as user-confirmed browser results.
+
+A fresh Codespace on the merged main branch has not yet been verified.
+
+## Task 1 — Verify Git state
+
+Inspect:
+
+- Repository root and configured remote.
+- Current branch and HEAD.
+- Working tree and index.
+- Actual remote feature and main branches.
+- Local and remote divergence.
+- Complete commit history.
+- Approved design commit chronology.
+- Implementation commit contents.
+
+Verify that ea9a81c contains the complete approved Phase 3 implementation.
+
+Compare the implementation commit against the 26-path inventory in the Phase 3D report.
+
+Identify any missing, unexpected or sensitive committed files.
+
+Inspect the complete proposed pull request diff from main to the feature branch.
+
+Confirm that the feature branch can be merged into the user's own main branch.
+
+Do not alter Git history.
+
+## Task 2 — Assignment compliance review
+
+Verify:
+
+- Required feature branch.
+- Public repository visibility, where verifiable.
+- Architecture diagram.
+- Data model diagram.
+- Sequence diagram.
+- Feature plan.
+- Given/When/Then functional requirements.
+- Nonfunctional requirement.
+- Out-of-scope declaration.
+- Database and tRPC design.
+- UI design.
+- Assignment-required Test results section.
+- Required automated tests.
+- AI_LOG.md.
+- Exact final-demo group ID.
+- npm run seed:demo.
+- Existing automatic Codespaces seed hook.
+- Original LICENSE.
+- Original Spliit attribution.
+
+Confirm that no original migration or .devcontainer file was modified relative to the starter commit.
+
+Identify any missing assignment deliverables.
+
+Do not claim that the pull request, fresh Codespace verification, final README, video or submission are already complete.
+
+## Task 3 — Public repository security review
+
+Review the committed changes and complete feature branch history that are already published to GitHub.
+
+Check for:
+
+- Environment files.
+- Database credentials.
+- Authentication tokens.
+- API keys.
+- Passwords.
+- Personal test-account information.
+- Sensitive development logs.
+- Generated Prisma output.
+- Local databases.
+- node_modules.
+- Next.js caches.
+- Temporary integration harnesses.
+- Other unintended files.
+
+Inspect AI_LOG.md and all phase reports for accidental sensitive information.
+
+Do not print secret values.
+
+If a potential secret is detected, report only its location and type.
+
+Because the implementation is already published, clearly identify any confirmed credential exposure requiring immediate revocation or rotation.
+
+Do not delete files or rewrite history without separate approval.
+
+Stop before recommending a merge if a publication security issue remains.
+
+## Task 4 — Final regression verification
+
+Run and record actual results for:
+
+- npm test
+- npm run check-types
+- npm run lint
+- npm run check-formatting
+- npx prisma validate
+- npx prisma migrate status
+- git diff --check
+
+Verify application readiness.
+
+Preserve all 644 existing passing Jest executions.
+
+Report any deviations from the approved baseline.
+
+Do not change source code or tests.
+
+Do not write to the development database or rerun the seed.
+
+## Task 5 — Record final demo browser results
+
+Append a concise user-confirmed browser verification section to:
+
+docs/final/PHASE3D_DEMO_SEED_REPORT.md
+
+Record all eight successful demo scenarios supplied in this prompt.
+
+Preserve the existing implementation and isolated database findings.
+
+Do not claim independent browser execution or fresh Codespace provisioning.
+
+## Task 6 — Prepare final publication documentation
+
+Create:
+
+docs/final/PHASE4A_PUBLICATION_REVIEW.md
+
+Include:
+
+1. Repository and branch verification.
+2. Local and actual remote commit state.
+3. Approved design commit chronology.
+4. Implementation commit inventory.
+5. Comparison against the approved 26-path inventory.
+6. Complete pull request diff review.
+7. Assignment compliance assessment.
+8. Security and sensitive-file review.
+9. Original migration and Codespaces preservation.
+10. Final automated verification results.
+11. User-confirmed feature and demo results.
+12. Remaining assignment deliverables.
+13. Remaining limitations and blockers.
+14. Pull request readiness recommendation.
+15. Exact commands for committing the final review documentation.
+16. Exact push and remote verification commands.
+17. Recommended pull request title and description.
+18. Recommended merge method preserving design and implementation history.
+19. Final Git status.
+20. Phase 4B fresh Codespace verification instructions.
+
+Append the complete prompt, findings, verification results and report location to AI_LOG.md.
+
+## Task 7 — Prepare the documentation-only commit
+
+The implementation is already committed.
+
+The only authorized changes during this review are:
+
+- AI_LOG.md
+- docs/final/PHASE3D_DEMO_SEED_REPORT.md
+- docs/final/PHASE4A_PUBLICATION_REVIEW.md
+
+Provide an exact git add command for these three files.
+
+Recommend the commit message:
+
+Phase 4A - Final publication review and demo verification
+
+Do not actually stage or commit anything.
+
+## Restrictions
+
+- No new feature implementation.
+- No production source changes.
+- No test changes.
+- No dependency or lockfile changes.
+- No Prisma schema or migration changes.
+- No .devcontainer changes.
+- No database writes or resets.
+- No removal of original LICENSE or Spliit attribution.
+- No branch creation.
+- No staging.
+- No commits.
+- No pushes.
+- No pull request creation.
+- No merges.
+- No force-push, rebase or history rewriting.
+- No exposure of secrets.
+
+Preserve all existing user work.
+
+If blocked, still save the review report and AI log entry.
+
+In your final response, provide the saved report paths, actual verification results, pull request readiness, changed files, remaining limitations and confirmation that no commit, push or merge occurred.
+
+Stop and wait for review.
+```
+
+### Phase 4A findings and verification
+
+- Verified local HEAD and the actual remote feature branch at `ea9a81c` and actual remote main at `5e3ba1a`. GitHub confirms the repository is public and allows merge commits. The Phase 3 commit matches the 26-path inventory exactly and the full published comparison has 32 paths.
+- Reviewed five published commits for credential patterns and unintended files. Starter defaults, environment lookups and fixture matches were classified without recording values. No confirmed active credential exposure or unexpected committed file was identified. The original migrations, Codespaces setup, MIT LICENSE and Spliit attribution are preserved.
+- Full Jest passed 54 suites and 644 executions. TypeScript, formatting, Prisma validation and status, and Git whitespace checks passed. Lint retained 21 pre-existing warnings. Local readiness returned HTTP 200.
+- Appended eight user-confirmed browser demo checks to the [Phase 3D report](docs/final/PHASE3D_DEMO_SEED_REPORT.md). Prior user-confirmed feature results and isolated PostgreSQL verification remain separate. Fresh merged-main Codespace, final README, video and submission remain pending.
+- During the review, an external commit `a0d735c` advanced both local and live remote feature refs. Compared it to `ea9a81c` and verified that its only change was the Phase 3D browser appendix. The remaining working tree contains only the AI log and the new publication report.
+- Saved the [Phase 4A publication review](docs/final/PHASE4A_PUBLICATION_REVIEW.md), including the exact documentation commit and push commands, proposed pull request text and fresh Codespace verification steps. Only the three approved documentation paths received review updates. The agent performed no staging, commit, push, pull request creation or merge.
