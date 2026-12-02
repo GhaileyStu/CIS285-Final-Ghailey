@@ -99,3 +99,20 @@ The working tree contains 12 tracked modifications and 14 untracked files, with 
 ## Recommended Phase 4A publication steps
 
 After approval, check the actual remote branch and compare it with local history. Review and stage only the explicit implementation inventory. Verify the staged diff and confirm generated and credential-bearing files are excluded before committing. If the live remote still has the starter as an ancestor, publish the approved feature branch with an ordinary fast-forward push once authorized. Verify the resulting remote tip and use a fresh Codespace to check migration deployment, Prisma generation and automatic demo creation. Review any upstream divergence before proceeding.
+
+## User-confirmed browser demo verification
+
+The user reported the following eight successful checks on the running application.
+
+| Check | User-confirmed result |
+| --- | --- |
+| Run `npm run seed:demo` | Completed successfully. |
+| Open `/groups/final-demo` | The demo group opened. |
+| Inspect fixture | Three participants and four expenses were present. |
+| Initial Stats | USD 240.00 spent, USD 200.00 budget, Over budget by USD 40.00. |
+| Set the budget to USD 300.00 | Under budget. |
+| Set the budget to USD 240.00 | At budget. |
+| Run the seed again | Kept the USD 240.00 budget and created no duplicate expenses. |
+| Restore the budget to USD 200.00 | Over budget by USD 40.00. |
+
+These are user-confirmed outcomes. The independent isolated PostgreSQL findings above are separate. A fresh Codespace on merged `main` remains unverified.
