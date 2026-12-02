@@ -1,3 +1,128 @@
+# CIS 285 Final Project
+
+**University of Michigan–Dearborn**
+
+**Course** — CIS 285 Software Engineering Tools
+
+**Selected feature** — F3 — Monthly Group Budget
+
+Group members can configure, update, or clear a monthly spending budget in group settings. The monthly budget card on **Stats** shows eligible spending for the current UTC calendar month and compares it with the saved budget. It counts positive expenses and excludes reimbursements and income. The card uses the same UTC month regardless of the date range selected on Stats.
+
+The card shows **Under budget**, **At budget**, or **Over budget** when a budget is configured. The over-budget warning is informational, and members can continue recording expenses. Invalid amounts are rejected. Budgets are stored as integers in the currency’s smallest unit, such as cents for USD.
+
+## Grader quick start in a fresh Codespace
+
+1. Open the [public project repository](https://github.com/GhaileyStu/CIS285-Final-Ghailey).
+2. Ensure the `main` branch is selected.
+3. Select **Code** → **Codespaces** → **Create codespace on main**.
+4. Wait for Codespaces initialization to finish. To see progress, open the command palette and select **Codespaces: View Creation Log**.
+5. The Codespaces setup initializes PostgreSQL, installs dependencies, deploys Prisma migrations, generates Prisma Client, and invokes the demonstration seed.
+6. If the application is already running, open forwarded port **3000**.
+7. If the development server is not running, open a terminal and run:
+
+   ```bash
+   npm run dev
+   ```
+
+8. Open the **Ports** tab and use the globe icon next to port **3000**.
+9. Append `/groups/final-demo` to your Codespace’s forwarded application URL.
+
+### Troubleshooting: Codespaces 502 Bad Gateway
+
+1. Open the terminal running the development server.
+2. Press **Ctrl+C** to stop the server if it is running.
+3. Open the **Ports** tab.
+4. Right-click port **3000** and select **Stop Forwarding Port**.
+5. Restart the application with:
+
+   ```bash
+   npm run dev -- --hostname 0.0.0.0 --port 3000
+   ```
+
+6. Wait for the Next.js **Ready** message.
+7. Return to the **Ports** tab.
+8. If port **3000** was not automatically forwarded, select **Forward a Port** and enter `3000`.
+9. Ensure the port protocol is **HTTP**. Keep port visibility **Private**.
+10. Open the forwarded application using the globe icon.
+11. Navigate to `/groups/final-demo`.
+
+If the problem persists, open a second terminal and run:
+
+```bash
+curl -I http://localhost:3000
+curl -I http://localhost:3000/groups/final-demo
+npx prisma migrate status
+```
+
+Both HTTP requests should return **200 OK**, and Prisma should report that the database schema is up to date. The verified project contains **29 migrations**.
+
+The student confirmed that this workaround restored browser access during fresh Codespace acceptance testing. The exact underlying cause of the initial 502 remains unverified. The server restart and port-forwarding reset were sufficient. Application source changes, dependency reinstallation, database resets, and migration repairs were unnecessary.
+
+## Grader demonstration
+
+Codespaces seeds **CIS 285 Final Project — Monthly Budget Demo** with group ID `final-demo`, currency **USD**, and participants **Ada, Bruno, and Chiara**.
+
+| Expense | Amount |
+| --- | ---: |
+| Groceries | $80.00 |
+| Dinner | $100.00 |
+| Transportation | $60.00 |
+| Previous Month Expense | $45.00 |
+| All-time total | $285.00 |
+
+A newly initialized demo group starts with **$240.00** in current-month spending, **$45.00** in previous-month spending, and a **$200.00** monthly budget. The previous-month expense is excluded from the current-month budget calculation. Changing the Stats date range leaves the budget calculation unchanged. The expected amounts below assume a newly seeded, unmodified demo group in the UTC month it was created.
+
+For budget changes, open group settings using **Edit budget** on the Stats card, save the amount, and return to **Stats** to check the result.
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | Open `/groups/final-demo` | Three participants and four expenses |
+| 2 | Open **Stats** | $240 spent, $200 budget, $40 over budget |
+| 3 | Set the budget to `300` in group settings | **Under budget**, with $60 remaining based on the displayed $240 spent and $300 budget |
+| 4 | Set the budget to `240` | **At budget** |
+| 5 | Attempt to save `200.001` | Invalid amount rejected |
+| 6 | Restore the budget to `200` | **Over budget** by $40 |
+| 7 | Refresh **Stats** | Budget remains saved |
+
+### Demonstration seed
+
+```bash
+npm run seed:demo
+```
+
+Codespaces runs this command during initialization. Successful fresh provisioning needs no manual seed run. To verify idempotency, rerun it after the group exists. It preserves existing demonstration data and user edits, creates no duplicate participants or expenses, keeps the saved budget, and leaves expense dates in their original months.
+
+## Automated verification
+
+Run these commands from the repository root in the initialized Codespace:
+
+```bash
+npm test
+npm run check-types
+npm run lint
+npm run check-formatting
+npx prisma validate
+npx prisma migrate status
+```
+
+Independent verification on merged `main` at `14eed67` passed. Jest passed **54 suites and 644 test executions**, including **510 original executions** and **134 executions** from **67 new cases** run in two timezone configurations. TypeScript, formatting, Prisma validation, and Git whitespace checks passed. Lint reported **21 pre-existing warnings** and exited successfully. Prisma reported an up-to-date schema, and the migration ledger confirmed **29 applied migrations**.
+
+The student confirmed that all **17 fresh Codespace acceptance scenarios** passed on merged `main`. Independent readiness and read-only demo checks also passed. [Phase 4B fresh Codespace verification report](docs/final/PHASE4B_FRESH_CODESPACE_REPORT.md)
+
+## Project links and credit
+
+- [Feature plan](docs/final/feature-plan.md)
+- [Architecture diagram](design/final/architecture.puml)
+- [Data model diagram](design/final/data-model.puml)
+- [Sequence diagram](design/final/sequence.puml)
+- [Merged pull request #1](https://github.com/GhaileyStu/CIS285-Final-Ghailey/pull/1)
+
+AI assistance supported repository review, implementation, testing, and documentation. The prompts and outcomes are recorded in the [AI log](AI_LOG.md).
+
+This project builds on Spliit by Sebastien Castiel and contributors, distributed under the MIT License. [Original Spliit project](https://github.com/spliit-app/spliit) · [MIT License](LICENSE)
+
+---
+
 # CIS 285 Final Project Starter (Spliit)
 
 This repository is the **starter template** for the CIS 285 Software Engineering Tools final project at the University of Michigan–Dearborn. It contains [Spliit](https://github.com/spliit-app/spliit) (MIT License, by Sebastien Castiel and contributors), copied from upstream commit [`f293974`](https://github.com/spliit-app/spliit/commit/f293974bb3f0da063c1ced76a4abeb48eddee1e3) (Nov 12, 2026), plus a dev container set up for GitHub Codespaces.

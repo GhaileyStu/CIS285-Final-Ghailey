@@ -2645,3 +2645,385 @@ Stop and wait for review.
 - Appended eight user-confirmed browser demo checks to the [Phase 3D report](docs/final/PHASE3D_DEMO_SEED_REPORT.md). Prior user-confirmed feature results and isolated PostgreSQL verification remain separate. Fresh merged-main Codespace, final README, video and submission remain pending.
 - During the review, an external commit `a0d735c` advanced both local and live remote feature refs. Compared it to `ea9a81c` and verified that its only change was the Phase 3D browser appendix. The remaining working tree contains only the AI log and the new publication report.
 - Saved the [Phase 4A publication review](docs/final/PHASE4A_PUBLICATION_REVIEW.md), including the exact documentation commit and push commands, proposed pull request text and fresh Codespace verification steps. Only the three approved documentation paths received review updates. The agent performed no staging, commit, push, pull request creation or merge.
+
+
+## Phase 4C final README and submission review — 2026-12-02
+
+### Complete prompt
+
+```text
+# CIS 285 Final Project — Phase 4C Final README and Submission Preparation
+
+## Authorization
+
+Repository: GhaileyStu/CIS285-Final-Ghailey
+
+Repository root: /workspaces/CIS285-Final-Ghailey
+
+Expected branch: main
+
+Approved feature: F3 — Monthly Group Budget
+
+University: University of Michigan–Dearborn
+
+Course: CIS 285 Software Engineering Tools
+
+The feature implementation is complete, and the user has confirmed all 17 fresh Codespace acceptance scenarios passed.
+
+Perform final README preparation and submission readiness review only.
+
+Do not implement additional features.
+
+Do not stage, commit, push, merge or create pull requests.
+
+## Task 1 — Review existing documentation
+
+Read:
+
+- README.md
+- LICENSE
+- AI_LOG.md
+- docs/final/feature-plan.md
+- docs/final/PHASE3A_IMPLEMENTATION_REPORT.md
+- docs/final/PHASE3B_IMPLEMENTATION_REPORT.md
+- docs/final/PHASE3C_VERIFICATION_REPORT.md
+- docs/final/PHASE3D_DEMO_SEED_REPORT.md
+- docs/final/PHASE4A_PUBLICATION_REVIEW.md
+- docs/final/PHASE4B_FRESH_CODESPACE_REPORT.md
+- design/final/architecture.puml
+- design/final/data-model.puml
+- design/final/sequence.puml
+
+Inspect the repository's current Git status, commit history, package scripts and existing Codespaces configuration.
+
+If the Phase 4B report is missing, identify that limitation. Do not fabricate final regression results or claim that missing verification was completed.
+
+Preserve all existing user work.
+
+## Task 2 — Add the final project README section
+
+Add a new section at the very top of README.md titled:
+
+# CIS 285 Final Project
+
+Include:
+
+- University of Michigan–Dearborn.
+- CIS 285 Software Engineering Tools.
+- Student name, using the actual verified name from existing project documentation. If unavailable, request confirmation rather than inventing a name.
+- Selected feature: F3 — Monthly Group Budget.
+- A concise explanation of the implemented feature.
+- Clear instructions for the instructor or grader.
+- Links to the feature plan, architecture diagram, data model diagram, sequence diagram, merged pull request and AI_LOG.md.
+- Appropriate credit to the original Spliit project.
+
+Preserve the original README content below the new section. Do not remove existing attribution, badges, images, links or licensing information.
+
+## Task 3 — Explain the implemented feature
+
+Explain that the monthly budget feature allows group members to:
+
+- Configure a monthly spending budget.
+- Update or clear an existing budget.
+- View current UTC-calendar-month spending.
+- Compare spending against the configured budget.
+- See Under budget, At budget and Over budget states.
+- Receive an informational warning when spending exceeds the budget.
+- Continue recording expenses even when over budget.
+
+Explain that the budget uses current-month eligible expenses rather than the selected Stats date range.
+
+Mention that invalid amounts are rejected and that amounts are stored using integer minor currency units.
+
+Keep the explanation accessible to a grader who has not previously reviewed the implementation.
+
+## Task 4 — Provide fresh Codespace startup instructions
+
+Write a numbered quick-start guide:
+
+1. Open the public project repository.
+2. Ensure the main branch is selected.
+3. Select Code, Codespaces, and Create codespace on main.
+4. Wait for Codespaces initialization to finish.
+5. Explain that the existing setup installs dependencies, initializes PostgreSQL, deploys Prisma migrations, generates Prisma Client and invokes the demonstration seed.
+6. Open the forwarded port 3000 if the application is already running.
+7. If the development server is not running, open a terminal and run:
+
+   npm run dev
+
+8. Open the Ports tab and use the globe icon next to port 3000.
+9. Append /groups/final-demo to the forwarded application URL.
+
+Do not hardcode the student's temporary Codespace hostname. Every grader will receive a different forwarded URL.
+
+Do not claim that development server startup was fully automatic during the student's fresh Codespace verification.
+
+Do not instruct the grader to manually reinstall dependencies, reset PostgreSQL or rerun migrations as routine startup steps.
+
+## Task 5 — Mandatory Codespaces port troubleshooting
+
+Include a clearly visible subsection immediately after the quick-start instructions titled:
+
+### Troubleshooting: Codespaces 502 Bad Gateway
+
+This section is mandatory because the student encountered a persistent 502 error during fresh Codespace verification.
+
+Provide the following exact troubleshooting sequence:
+
+1. Open the terminal running the development server.
+2. Press Ctrl+C to stop the server if it is running.
+3. Open the Ports tab.
+4. Right-click port 3000 and select Stop Forwarding Port.
+5. Restart the application with:
+
+   npm run dev -- --hostname 0.0.0.0 --port 3000
+
+6. Wait for the Next.js Ready message.
+7. Return to the Ports tab.
+8. If port 3000 was not automatically forwarded, select Forward a Port and enter 3000.
+9. Ensure the port protocol is HTTP.
+10. Open the forwarded application using the globe icon.
+11. Navigate to /groups/final-demo.
+
+Keep port visibility private. Public port visibility is not required.
+
+If the problem persists, instruct the grader to open a second terminal and run:
+
+   curl -I http://localhost:3000
+
+   curl -I http://localhost:3000/groups/final-demo
+
+   npx prisma migrate status
+
+Explain the expected results:
+
+- Both HTTP requests return 200 OK.
+- Prisma reports that the database schema is up to date.
+- The verified project contains 29 migrations.
+
+State that this workaround successfully restored browser accessibility during the student's fresh Codespace acceptance testing.
+
+State that the exact underlying cause of the initial 502 was not independently established.
+
+Do not suggest that the monthly budget implementation caused the 502.
+
+Do not claim that no manual startup intervention was needed.
+
+No application source changes, dependency reinstallation, database resets or migration repairs were necessary to resolve the observed issue.
+
+## Task 6 — Provide a reproducible grader demonstration
+
+Document the automatically seeded demonstration group:
+
+- Group ID: final-demo.
+- Group name: CIS 285 Final Project — Monthly Budget Demo.
+- Currency: USD.
+- Participants: Ada, Bruno and Chiara.
+
+Include the demonstration expenses:
+
+| Expense | Amount |
+| --- | ---: |
+| Groceries | $80.00 |
+| Dinner | $100.00 |
+| Transportation | $60.00 |
+| Previous Month Expense | $45.00 |
+| All-time total | $285.00 |
+
+Explain that a newly initialized demonstration group contains $240.00 in current-month spending and $45.00 in previous-month spending.
+
+The initial monthly budget is $200.00.
+
+Provide the following grader walkthrough:
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | Open /groups/final-demo | Three participants and four expenses |
+| 2 | Open Stats | $240 spent, $200 budget, $40 over budget |
+| 3 | Open group settings and set budget to 300 | $60 remaining, Under budget |
+| 4 | Set budget to 240 | At budget |
+| 5 | Attempt to save 200.001 | Invalid amount rejected |
+| 6 | Restore budget to 200 | Over budget by $40 |
+| 7 | Refresh Stats | Budget remains saved |
+
+Explain that the previous-month expense is excluded from current-month budget spending.
+
+Explain that changing the Stats date range does not change the current-month budget calculation.
+
+Explain that the initial expected amounts assume a newly seeded, unmodified demonstration group in the UTC month in which it was created.
+
+## Task 7 — Document the seed command
+
+Include:
+
+   npm run seed:demo
+
+Explain:
+
+- The existing Codespaces setup automatically invokes this command when initializing the environment.
+- The grader should not need to run it manually during successful fresh provisioning.
+- The command can be rerun to verify idempotency.
+- Existing demonstration data and user edits are preserved.
+- Rerunning the seed does not create duplicate participants or expenses.
+- Rerunning the seed does not reset an existing group's budget.
+- Rerunning the seed does not roll existing expense dates forward into a new month.
+
+Do not execute the seed during this documentation phase.
+
+## Task 8 — Document automated verification
+
+Provide commands for the grader:
+
+   npm test
+
+   npm run check-types
+
+   npm run lint
+
+   npm run check-formatting
+
+   npx prisma validate
+
+   npx prisma migrate status
+
+Use the latest independently verified results from the available reports.
+
+Previously verified baseline:
+
+- 54 passing Jest suites.
+- 644 passing test executions.
+- 510 original baseline executions preserved.
+- 67 new test cases executed across two timezone configurations.
+- 21 pre-existing lint warnings.
+- 29 applied Prisma migrations.
+
+Clearly distinguish unique test cases from test executions.
+
+Record that all 17 fresh Codespace acceptance scenarios passed according to the user's confirmation.
+
+Do not claim final main-branch automated regression results unless supported by actual verification evidence.
+
+## Task 9 — Include required project links
+
+Add working relative links to:
+
+- docs/final/feature-plan.md
+- design/final/architecture.puml
+- design/final/data-model.puml
+- design/final/sequence.puml
+- AI_LOG.md
+- docs/final/PHASE4B_FRESH_CODESPACE_REPORT.md, if present.
+
+Identify and verify the actual merged pull request URL.
+
+Do not invent a pull request number.
+
+Include a concise note explaining the use of AI-assisted development and link to AI_LOG.md.
+
+Preserve and acknowledge the original Spliit project and MIT license.
+
+Do not invent a demonstration video URL. The video will be recorded separately.
+
+## Task 10 — Review README usability
+
+Verify that:
+
+- The CIS 285 section appears at the top.
+- The grader can identify the selected feature immediately.
+- Startup instructions are clear.
+- The 502 troubleshooting procedure is easy to locate.
+- The successful network-binding command is exact.
+- The port-forwarding reset procedure is included.
+- No temporary Codespace hostname is hardcoded.
+- Demonstration steps are reproducible.
+- Expected results match the implementation.
+- Relative links resolve to existing repository files.
+- The merged pull request link is accurate.
+- Original README content is preserved.
+- Original attribution and LICENSE are preserved.
+- No credentials or private environment values are exposed.
+
+Run git diff --check.
+
+## Task 11 — Save a reviewable report
+
+Create:
+
+docs/final/PHASE4C_README_SUBMISSION_REVIEW.md
+
+Include:
+
+1. Executive summary.
+2. README changes.
+3. Assignment requirement coverage.
+4. Fresh Codespace quick-start instructions.
+5. Exact 502 troubleshooting instructions.
+6. Demonstration walkthrough verification.
+7. Automated testing documentation.
+8. Project link verification.
+9. Original README and attribution preservation.
+10. Outstanding submission requirements.
+11. Missing or unverified information.
+12. Final Git status.
+13. Exact recommended documentation commit inventory.
+14. Final README readiness recommendation.
+15. Recommended 3–5 minute demonstration video outline.
+
+Append the complete prompt, actual findings, results and report location to AI_LOG.md.
+
+## Restrictions
+
+Only these files may be created or modified during this phase:
+
+- README.md
+- AI_LOG.md
+- docs/final/PHASE4C_README_SUBMISSION_REVIEW.md
+
+Preserve any existing uncommitted Phase 4B documentation.
+
+Do not modify:
+
+- Application source code.
+- Tests.
+- Dependencies.
+- Lockfiles.
+- Prisma schema.
+- Existing migrations.
+- Seed scripts.
+- .devcontainer configuration.
+- LICENSE.
+- Existing architecture or design documents.
+
+Do not perform database writes or resets.
+
+Do not stage, commit, push, merge or rewrite Git history.
+
+Do not create a new branch or pull request.
+
+Save the report even if a blocker is discovered.
+
+In your final response, provide:
+
+- README summary.
+- Exact troubleshooting section added.
+- Verified project links.
+- Saved report paths.
+- Assignment readiness assessment.
+- Outstanding requirements.
+- Changed file inventory.
+- Confirmation that no commit or push occurred.
+
+Stop and wait for user review.
+```
+
+### Phase 4C findings and verification
+
+- Started with a clean `main` checkout at `14eed67`, equal to the locally recorded `origin/main`. GitHub’s pull request API confirmed [PR #1](https://github.com/GhaileyStu/CIS285-Final-Ghailey/pull/1) merged from `feature/ghailey-final` to `main` at the exact local SHA.
+- Prepended grader instructions covering the F3 behavior, provisioning, private HTTP port recovery, demo and seed rerun behavior. Static inspection of the Stats card confirmed that $60 remaining is the difference between the displayed amounts at a $300 budget. The card displays Under budget. The original README and MIT License were preserved byte for byte.
+- The user confirmed all 17 fresh Codespace acceptance scenarios and supplied the successful recovery sequence. The Phase 4B report is absent and the initial 502 cause is unverified. Phase 4A independently recorded 54 suites and 644 passing executions, including 510 baseline executions and 134 executions from 67 new cases run in two timezones. TypeScript, formatting and Prisma validation passed, lint had 21 pre-existing warnings, and 29 migrations were applied. The automated baseline predates the merge.
+- Requested confirmation of the student’s full name because the available documentation and Git history identify only the GitHub account. The final video remains pending. No new automated regression, seed or database operations ran.
+- Verified the relative README links and ran `git diff --check`. Saved the [Phase 4C README and submission review](docs/final/PHASE4C_README_SUBMISSION_REVIEW.md). Only README.md, AI_LOG.md and the review report changed. No staging, commit, push, merge or pull request creation occurred.
+
+### Phase 4C follow-up
+
+The user requested that the README omit the student name. Removed the student line and updated the review report to close the name confirmation item.
